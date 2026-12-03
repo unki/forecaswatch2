@@ -106,6 +106,28 @@ module.exports = function (minified) {
         }
     }
 
+    /**
+     * Keep a disabled color item's picker overlay hidden. Clay fades disabled
+     * items with `.component.disabled > * { opacity: .25 }`, which also matches
+     * the hidden picker overlay. It ties on specificity with the picker's own
+     * `opacity: 0`, and in the phone app's WebView the fade rule wins, leaving a
+     * translucent, click-through picker over the page (seen on Android while the
+     * stats grid disables the calendar colors). A more specific rule ends the tie.
+     *
+     * @returns {void}
+     */
+    function keepDisabledColorPickersHidden() {
+        var style = document.createElement('style');
+
+        style.type = 'text/css';
+        style.appendChild(document.createTextNode(
+            '.component.component-color.disabled > .picker-wrap { opacity: 0; }'
+        ));
+        document.head.appendChild(style);
+    }
+
+    keepDisabledColorPickersHidden();
+
     clayConfig.on(clayConfig.EVENTS.AFTER_BUILD, function() {
         var clayFetch;
         var clayTimeFont;
